@@ -1,0 +1,38 @@
+---
+description: 排障先写正常流程再写现状和差异；分析代码按调用链；事件要写清谁发给谁
+alwaysApply: true
+---
+
+# 排查怎么写（强制）
+
+本规则管排查结果怎么写清。怎么采集、怎么否定假设，见 `debug-liveness-and-falsify`、`debug-evidence-hygiene`。
+
+## 结构
+
+1. **正常流程**：数据/控制从哪来、经过谁、正常该怎样
+2. **当前状态**：日志/代码/现象实际怎样
+3. **差异点**：卡在哪一步（不要只给结论）
+4. **可能原因**：按概率排序，每条附证据与验证方法
+5. **怎么修**：有把握就写改哪里、为什么有效；没把握就写还缺什么证据、打算怎么补
+
+## 分析代码
+
+整体作用 → 正常调用路径 → 关键函数（结合运行场景）→ 验证与修改建议
+
+按层说明数据在哪产生、转换、消费：Application → Framework → Native → HAL → Kernel。
+
+## 事件必须写清对象
+
+凡提到「发事件 / 回调 / 通知 / 超时」，必须写明：谁发出、发给谁、带着什么、对方收到后通常做什么。禁止只有动词、没有主语宾语（如单独写「发 PortSettingsChanged」「通知上层」而不点名）。
+
+```text
+❌ 发 OMX_EventPortSettingsChanged，然后等重配
+✅ OMX 视频解码组件（omx_nc_dec 的 video_wait 线程）通过
+   EventHandler 回调，把 OMX_EventPortSettingsChanged 发给
+   上层 MediaCodec/OMX 客户端；对方应 Disable/Enable 输出端口并换 buffer
+```
+
+## 禁止
+
+- 不用「显然」「很简单」「应该是」等无依据表述
+- 不假装已确认根因；证据不够就写「当前信息不足」
